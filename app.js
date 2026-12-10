@@ -61,7 +61,7 @@ async function initAppState() {
   if (!S.cartsList) S.cartsList = [];
 
   try {
-    const res = await fetch('./recipes.json?v=' + Date.now());
+    const res = await fetch('./recipes.json');
     const data = await res.json();
     const catMap = { frango: 'Frango', bovina: 'Carne', porco: 'Carne', peixe: 'Peixe' };
     const lunches = (data.lunches || []).map(r => ({
