@@ -67,14 +67,14 @@ async function initAppState() {
     const lunches = (data.lunches || []).map(r => ({
       ...r,
       cat: catMap[r.cat] || 'Almoço / Marmita',
-      proteinType: r.cat,
-      ings: Array.isArray(r.ings) ? r.ings.map(i => i.name).join(', ') : (r.ings || '')
+      proteinType: r.cat
+      
     }));
     const dinners = (data.dinners || []).map(d => ({
       ...d,
       cat: 'Jantar',
-      proteinType: d.type,
-      ings: Array.isArray(d.ings) ? d.ings.map(i => i.name).join(', ') : (d.ings || '')
+      proteinType: d.type
+ 
     }));
     S.recipes = [...lunches, ...dinners];
   } catch (e) {
