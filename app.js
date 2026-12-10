@@ -1,8 +1,8 @@
 /* app.js — VERSÃO COMPLETA E FUNCIONAL */
 'use strict'; 
 
-const RECEITAS_PADRAO = [];
-const RECEITAS_EXTRAS = [];
+const DEFAULT_RECIPES = [];
+const EXTRA_RECIPES = [];
 
 let S = null;
 let saveTimer = null;
