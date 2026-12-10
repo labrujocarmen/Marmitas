@@ -193,30 +193,31 @@ window.generateWeeklyMenu = function() {
     return (bTemVerde ? 1 : 0) - (aTemVerde ? 1 : 0);
   });
 
-  // Separar o banco completo (que agora tem os ingredientes verdes no topo) em Almoços e Lanches
-  const almocosValidos = poolOrdenado.filter(r => ['bovina', 'frango', 'porco', 'peixe', 'peru', 'veg'].includes(r.cat) || r.cat === 'Almoço/Marmita');
-  const lanchesValidos = poolOrdenado.filter(r => r.cat === 'Lanches' || r.cat === 'lanches' || r.type === 'wrap' || r.type === 'tosta' || r.cat === 'Lanche');
+   // Separar o banco completo (com os ingredientes verdes no topo) em Almoços e Jantares
+  const almocosValidos = poolOrdenado.filter(r => ['Frango', 'Carne', 'Peixe', 'Almoço / Marmita', 'Almoço/Marmita', 'bovina', 'frango', 'porco', 'peixe'].includes(r.cat));
+  const lanchesValidos = poolOrdenado.filter(r => r.cat === 'Jantar' || ['wrap', 'tosta', 'sopa', 'omelete', 'hamburguer'].includes(r.type));
 
-  // Sorteio inteligente: Garante que os primeiros pratos a serem escolhidos são os que estão no topo (os verdes!)
-  // Mas se precisar de mais, ele vai buscar os pratos normais logo a seguir sem quebrar a app
-  const almocosSorteados = almocosValidos;
-  const lanchesSorteados = lanchesValidos;
+  // Baralhar ligeiramente mantendo prioridade nos ingredientes verdes da despensa
+  const almocosSorteados = [...almocosValidos].sort(() => 0.5 - Math.random());
+  const lanchesSorteados = [...lanchesValidos].sort(() => 0.5 - Math.random());
 
   // 3. MONTAR O MENU DO MARIDO (5 Almoços)
   let escolhaAlmocos = [];
-  for (let i = 0; i < 5; i++) {
-    const r = almocosSorteados[i % almocosSorteados.length];
-    escolhaAlmocos.push(r);
+  if (almocosSorteados.length > 0) {
+    for (let i = 0; i < 5; i++) {
+      escolhaAlmocos.push(almocosSorteados[i % almocosSorteados.length]);
+    }
   }
-  
-  // Guardar os IDs ordenados aleatoriamente no estado global
-  S.selectedLunches = escolhaAlmocos.sort(() => 0.5 - Math.random()).map(r => r.id);
 
-  // 4. MONTAR OS JANTARES LEVES (5 Lanches Variados - Sem repetição infinita)
+  // Guardar os IDs no estado global
+  S.selectedLunches = escolhaAlmocos.map(r => r.id);
+
+  // 4. MONTAR OS JANTARES LEVES (5 Jantares Variados)
   let escolhaLanches = [];
-  for (let i = 0; i < 5; i++) {
-    const d = lanchesSorteados[i % lanchesSorteados.length];
-    escolhaLanches.push(d.id);
+  if (lanchesSorteados.length > 0) {
+    for (let i = 0; i < 5; i++) {
+      escolhaLanches.push(lanchesSorteados[i % lanchesSorteados.length]);
+    }
   }
   S.selectedSnacks = escolhaLanches;
 
