@@ -28,7 +28,6 @@
     {"id":"r42","name":"Bife à parmegiana leve","cat":"bovina","freezes":true,"prep":15,"oven":15,"pressure":0,"diff":"fácil","servings":4,"season":"todo","fav":true,"airfryer":"Grelhe o bife, cubra com molho de tomate e queijo e gratine 5 min a 180°C.","ings":[{"name":"carne bovina","qty":0.5,"unit":"kg","cat":"carnes"},{"name":"tomate pelado","qty":0.3,"unit":"kg","cat":"desp"},{"name":"queijo fatiado","qty":0.1,"unit":"kg","cat":"lacti"}]}
   ],
 
-  ]
   "dinners": [
     {"id":"d1","name":"Wrap de frango desfiado","type":"wrap","freezes":false,"prep":15,"diff":"fácil","servings":3,"season":"todo","fav":false,"ings":[{"name":"peito de frango","qty":0.3,"unit":"kg","cat":"carnes"},{"name":"tortilha de trigo","qty":3,"unit":"unid","cat":"desp"},{"name":"alface","qty":0.1,"unit":"kg","cat":"horti"},{"name":"iogurte natural","qty":0.1,"unit":"kg","cat":"lacti"}]},
     {"id":"d5","name":"Tosta de atum","type":"tosta","freezes":false,"prep":10,"diff":"fácil","servings":3,"season":"todo","fav":false,"ings":[{"name":"atum em lata","qty":2,"unit":"unid","cat":"desp"},{"name":"pão de forma","qty":6,"unit":"unid","cat":"desp"},{"name":"queijo fatiado","qty":0.08,"unit":"kg","cat":"lacti"}]},
