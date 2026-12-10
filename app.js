@@ -42,14 +42,14 @@ function defaultState() {
   };
 }
 
-function initAppState() {
+async function initAppState() {
   const saved = localStorage.getItem('Marmitas_Pro_Final_v25');
   if (saved) {
     try { S = JSON.parse(saved); } catch(e) { S = defaultState(); }
   } else {
     S = defaultState();
   }
-  
+
   if (!S || typeof S !== 'object') S = defaultState();
   if (!S.myRecipes) S.myRecipes = [];
   if (!S.selectedLunches) S.selectedLunches = [];
@@ -58,7 +58,28 @@ function initAppState() {
   if (!S.invoices) S.invoices = [];
   if (!S.instagramInspirations) S.instagramInspirations = [];
   if (!S.tab) S.tab = 'dashboard';
-  if (!S.cartList) S.cartList = [];
+  if (!S.cartsList) S.cartsList = [];
+
+  try {
+    const res = await fetch('./recipes.json?v=' + Date.now());
+    const data = await res.json();
+    const catMap = { frango: 'Frango', bovina: 'Carne', porco: 'Carne', peixe: 'Peixe' };
+    const lunches = (data.lunches || []).map(r => ({
+      ...r,
+      cat: catMap[r.cat] || 'Almoço / Marmita',
+      proteinType: r.cat,
+      ings: Array.isArray(r.ings) ? r.ings.map(i => i.name).join(', ') : (r.ings || '')
+    }));
+    const dinners = (data.dinners || []).map(d => ({
+      ...d,
+      cat: 'Jantar',
+      proteinType: d.type,
+      ings: Array.isArray(d.ings) ? d.ings.map(i => i.name).join(', ') : (d.ings || '')
+    }));
+    S.recipes = [...lunches, ...dinners];
+  } catch (e) {
+    S.recipes = S.recipes || [];
+  }
 
   render();
 }
