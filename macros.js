@@ -113,3 +113,46 @@ function renderMacrosPanel() {
   </div>
   ${cards}`;
 }
+// =========================================================
+// ETAPA 2: CALCULADOR DE PORÇÃO COZINHADA (POR 100g PRONTOS)
+// =========================================================
+const COOKED_DB = {
+  'Arroz branco/vaporizado cozido': { prot: 2.5, carb: 28.0, fat: 0.3, kcal: 128 },
+  'Arroz integral cozido':          { prot: 2.6, carb: 25.5, fat: 1.0, kcal: 123 },
+  'Massa / Esparguete cozido':      { prot: 5.0, carb: 25.0, fat: 0.9, kcal: 131 },
+  'Batata cozida ou assada':        { prot: 2.0, carb: 17.5, fat: 0.1, kcal: 80  },
+  'Batata-doce cozida/assada':      { prot: 1.6, carb: 20.0, fat: 0.1, kcal: 86  },
+  'Feijão cozido (preto/carioca)':  { prot: 8.5, carb: 22.0, fat: 0.5, kcal: 127 },
+  'Grão-de-bico cozido':            { prot: 8.9, carb: 27.4, fat: 2.6, kcal: 164 },
+  'Peito de frango grelhado/cozido':{ prot: 31.0, carb: 0.0, fat: 3.6, kcal: 165 },
+  'Coxa de frango assada s/ pele':  { prot: 24.0, carb: 0.0, fat: 8.0, kcal: 172 },
+  'Carne picada bovina refogada':   { prot: 26.0, carb: 0.0, fat: 12.0, kcal: 215 },
+  'Bife de vaca / Lagarto grelhado':{ prot: 29.0, carb: 0.0, fat: 7.5, kcal: 185 },
+  'Lombo de porco assado':          { prot: 27.0, carb: 0.0, fat: 8.5, kcal: 188 },
+  'Salmão grelhado/forno':          { prot: 22.0, carb: 0.0, fat: 14.0, kcal: 216 },
+  'Pescada / Peixe branco cozido':  { prot: 21.0, carb: 0.0, fat: 1.5, kcal: 98  },
+  'Atum em lata ao natural':        { prot: 24.0, carb: 0.0, fat: 1.0, kcal: 105 },
+  'Ovo inteiro (1 unid ≈ 55g)':     { prot: 12.6, carb: 0.7, fat: 9.5, kcal: 143 },
+  'Queijo fatiado light / flamengo': { prot: 24.0, carb: 1.5, fat: 18.0, kcal: 265 },
+  'Legumes cozidos (brócolos/cenoura)': { prot: 2.0, carb: 6.0, fat: 0.3, kcal: 35 },
+  'Azeite (1 fio ≈ 5g / 1 c. chá)':  { prot: 0.0, carb: 0.0, fat: 100.0, kcal: 884 }
+};
+
+function calcCookedPortion(items) {
+  let prot = 0, carb = 0, fat = 0, kcal = 0;
+  (items || []).forEach(it => {
+    const db = COOKED_DB[it.name];
+    const g = Number(it.grams) || 0;
+    if (!db || g <= 0) return;
+    prot += (db.prot * g) / 100;
+    carb += (db.carb * g) / 100;
+    fat  += (db.fat  * g) / 100;
+    kcal += (db.kcal * g) / 100;
+  });
+  return {
+    prot: Math.round(prot),
+    carb: Math.round(carb),
+    fat: Math.round(fat),
+    kcal: Math.round(kcal)
+  };
+}
