@@ -25,21 +25,56 @@ const MACRO_DB = {
 };
 
 function calcMacros(recipe) {
-  let prot=0, carb=0, fat=0, kcal=0;
-  recipe.ings.forEach(ing => {
-    const key = ing.name.toLowerCase();
-    const db = MACRO_DB[key];
-    if (!db) return;
-    // qty em kg → gramas
-    const g = ing.unit === 'kg' ? ing.qty * 1000 : ing.unit === 'l' ? ing.qty * 1000 : ing.qty * 60;
-    prot += db.prot * g / 100;
-    carb += db.carb * g / 100;
-    fat  += db.fat  * g / 100;
-    kcal += db.kcal * g / 100;
-  });
-  const serv = Math.max(1, recipe.servings);
-  return { prot: Math.round(prot/serv), carb: Math.round(carb/serv), fat: Math.round(fat/serv), kcal: Math.round(kcal/serv) };
+  // Se existirem valores nutricionais confirmados por marmita,
+  // utiliza-os diretamente.
+  if (recipe.macroOverride) {
+    const m = recipe.macroOverride;
+
+    return {
+      prot: Number(m.prot) || 0,
+      carb: Number(m.carb) || 0,
+      fat: Number(m.fat) || 0,
+      kcal: Number(m.kcal) || 0
+    };
+  }
+
+  // Mantém o cálculo antigo para as receitas ainda não revistas.
+  let prot = 0, carb = 0, fat = 0, kcal = 0;
+
+  if (Array.isArray(recipe.ings)) {
+    recipe.ings.forEach(ing => {
+      const key = ing.name.toLowerCase();
+      const db = MACRO_DB[key];
+
+      if (!db) return;
+
+      let g;
+
+      if (ing.unit === 'kg' || ing.unit === 'l') {
+        g = ing.qty * 1000;
+      } else if (ing.unit === 'g' || ing.unit === 'ml') {
+        g = ing.qty;
+      } else {
+        return;
+      }
+
+      prot += db.prot * g / 100;
+      carb += db.carb * g / 100;
+      fat += db.fat * g / 100;
+      kcal += db.kcal * g / 100;
+    });
+  }
+
+  const serv = Math.max(1, recipe.servings || 1);
+
+  return {
+    prot: Math.round(prot / serv),
+    carb: Math.round(carb / serv),
+    fat: Math.round(fat / serv),
+    kcal: Math.round(kcal / serv)
+  };
 }
+
 
 function renderMacroBar(label, val, max, color) {
   const pct = Math.round(Math.min(100, (val/Math.max(1,max))*100));
