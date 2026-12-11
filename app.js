@@ -510,6 +510,53 @@ function renderRecipes() {
       </button>
     </div>
 
+    <!-- Calculador de Porção Cozinhada (Etapa 2) -->
+    <div style="background:#f8fbf8; padding:14px; border-radius:8px; border:1px solid #c3e6cb; margin-bottom:15px;">
+      <b style="display:block; font-size:12px; color:#28a745; margin-bottom:8px; text-transform:uppercase;">⚖️ Balança: Calcular Marmita Cozinhada</b>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:8px;">
+        <select id="calc-food-1" onchange="updateCookedCalc()" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+          <option value="">-- 1. Escolhe o Carboidrato --</option>
+          <option value="Arroz branco/vaporizado cozido" selected>Arroz branco cozido</option>
+          <option value="Arroz integral cozido">Arroz integral cozido</option>
+          <option value="Massa / Esparguete cozido">Massa / Esparguete cozido</option>
+          <option value="Batata cozida ou assada">Batata cozida/assada</option>
+          <option value="Batata-doce cozida/assada">Batata-doce cozida/assada</option>
+          <option value="Feijão cozido (preto/carioca)">Feijão cozido</option>
+        </select>
+        <input type="number" id="calc-grams-1" value="70" oninput="updateCookedCalc()" placeholder="g" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+      </div>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:8px;">
+        <select id="calc-food-2" onchange="updateCookedCalc()" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+          <option value="">-- 2. Escolhe a Proteína --</option>
+          <option value="Peito de frango grelhado/cozido" selected>Peito de frango cozido/grelhado</option>
+          <option value="Coxa de frango assada s/ pele">Coxa de frango assada s/ pele</option>
+          <option value="Carne picada bovina refogada">Carne picada bovina refogada</option>
+          <option value="Bife de vaca / Lagarto grelhado">Bife de vaca / Lagarto grelhado</option>
+          <option value="Lombo de porco assado">Lombo de porco assado</option>
+          <option value="Salmão grelhado/forno">Salmão grelhado/forno</option>
+          <option value="Pescada / Peixe branco cozido">Pescada / Peixe branco</option>
+          <option value="Atum em lata ao natural">Atum em lata ao natural</option>
+          <option value="Ovo inteiro (1 unid ≈ 55g)">Ovo inteiro (55g = 1 unid)</option>
+        </select>
+        <input type="number" id="calc-grams-2" value="110" oninput="updateCookedCalc()" placeholder="g" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+      </div>
+      <div style="display:grid; grid-template-columns: 2fr 1fr; gap:8px; margin-bottom:10px;">
+        <select id="calc-food-3" onchange="updateCookedCalc()" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+          <option value="">-- 3. Legumes / Extra --</option>
+          <option value="Legumes cozidos (brócolos/cenoura)" selected>Legumes cozidos (brócolos/cenoura)</option>
+          <option value="Feijão cozido (preto/carioca)">Feijão cozido</option>
+          <option value="Queijo fatiado light / flamengo">Queijo fatiado</option>
+          <option value="Azeite (1 fio ≈ 5g / 1 c. chá)">Azeite (5g = 1 fio)</option>
+        </select>
+        <input type="number" id="calc-grams-3" value="100" oninput="updateCookedCalc()" placeholder="g" style="padding:7px; border:1px solid #ccc; border-radius:6px; font-size:12px;">
+      </div>
+      <div id="calc-result-box" style="background:#fff; padding:8px 10px; border-radius:6px; border:1px solid #e2e8f0; font-size:12px; font-weight:bold; color:#333; text-align:center;">
+        🔥 306 kcal | 🥩 38g Prot | 🍚 26g Carb | 🥑 4g Gord
+      </div>
+    </div>
+
+
+
     <!-- Barra de Pesquisa -->
     <div style="margin-bottom:12px;">
       <input type="text" id="recipe-search-bar" placeholder="🔍 Digita para pesquisar receita..." value="${S.searchQuery || ''}" oninput="executeSearch(this.value)" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
@@ -533,29 +580,34 @@ function renderRecipes() {
                          (S.selectedSnacks && S.selectedSnacks.includes(r.id)) ||
                          (S.selectedSalads && S.selectedSalads.includes(r.id)) ||
                          (S.selectedDesserts && S.selectedDesserts.includes(r.id));
-      const isCustom = !r.isSuggestion && !r.isFromInstagram;
+         const isCustom = !r.isSuggestion && !r.isFromInstagram;
+    const m = typeof calcMacros === 'function' ? calcMacros(r) : { kcal: 0, prot: 0, carb: 0, fat: 0 };
+    const ingsDisplay = Array.isArray(r.ings) ? r.ings.map(i => i.name).join(', ') : (r.ings || 'A gosto.');
 
-      return `
-        <div style="background:#fff; padding:12px; border-radius:8px; margin-bottom:12px; border:1px solid #ddd; box-shadow:0 2px 4px rgba(0,0,0,0.02);">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <b style="font-size:14px; color:#222;">${r.name}</b>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <button onclick="toggleSelectRecipe('${r.id}')" style="background:${isSelected ? '#dc3545':'#28a745'}; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">
-                ${isSelected ? 'Remover' : 'Escolher'}
-              </button>
-              ${isCustom ? `<button onclick="deleteCustomRecipe('${r.id}')" style="background:none; border:none; color:#dc3545; cursor:pointer; font-size:14px; padding:0 4px; font-weight:bold;">✕</button>` : ''}
-            </div>
-          </div>
-          <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
-            <span style="background:#e9ecef; color:#495057; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">${r.cat}</span>
-            ${r.isSuggestion ? '<span style="background:#e2f0d9; color:#155724; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">💡 Sistema</span>' : ''}
-            ${r.isFromInstagram ? '<span style="background:#fce4ec; color:#c2185b; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">📸 Insta</span>' : ''}
-          </div>
-          <div style="background:#f8f9fa; padding:10px; font-size:12px; border-radius:6px; margin-top:10px; border:1px solid #f0f0f0; line-height:1.4;">
-            <div style="margin-bottom:4px;"><b>🛒 Ingredientes:</b> <span style="color:#555;">${r.ings || 'A gosto.'}</span></div>
-            <div><b>👩‍🍳 Passo a Passo:</b> <span style="color:#555;">${r.steps || 'A gosto.'}</span></div>
+    return `
+      <div style="background:#fff; padding:12px; border-radius:8px; margin-bottom:12px; border:1px solid #ddd; box-shadow:0 2px 4px rgba(0,0,0,0.02);">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <b style="font-size:14px; color:#222;">${r.name}</b>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <button onclick="toggleSelectRecipe('${r.id}')" style="background:${isSelected ? '#dc3545':'#28a745'}; color:#fff; border:none; padding:5px 12px; border-radius:4px; font-size:11px; font-weight:bold; cursor:pointer;">
+              ${isSelected ? 'Remover' : 'Escolher'}
+            </button>
+            ${isCustom ? `<button onclick="deleteCustomRecipe('${r.id}')" style="background:none; border:none; color:#dc3545; cursor:pointer; font-size:14px; padding:0 4px;">✕</button>` : ''}
           </div>
         </div>
+        <div style="margin-top:8px; display:flex; gap:5px; flex-wrap:wrap;">
+          <span style="background:#e9ecef; color:#495057; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">${r.cat}</span>
+          ${m.kcal > 0 ? `<span style="background:#fff3cd; color:#856404; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">🔥 ${m.kcal} kcal · 🥩 ${m.prot}g P · 🍚 ${m.carb}g C · 🥑 ${m.fat}g G</span>` : ''}
+          ${r.isSuggestion ? `<span style="background:#e2f0d9; color:#155724; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">💡 Sistema</span>` : ''}
+          ${r.isFromInstagram ? `<span style="background:#fce4ec; color:#c2185b; font-size:10px; padding:2px 6px; border-radius:4px; font-weight:bold;">📸 Insta</span>` : ''}
+        </div>
+        <div style="background:#f9f9fa; padding:10px; border-radius:6px; margin-top:10px; border:1px solid #f0f0f0; line-height:1.4;">
+          <div style="margin-bottom:4px;"><b>🛒 Ingredientes:</b> <span style="color:#555;">${ingsDisplay}</span></div>
+          <div><b>👩‍🍳 Passo a Passo:</b> <span style="color:#555;">${r.steps || r.airfryer || r.bimby || 'A gosto.'}</span></div>
+        </div>
+      </div>
+    `;
+
       `;
     }).join('')}
   `;
