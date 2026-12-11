@@ -555,8 +555,6 @@ function renderRecipes() {
       </div>
     </div>
 
-
-
     <!-- Barra de Pesquisa -->
     <div style="margin-bottom:12px;">
       <input type="text" id="recipe-search-bar" placeholder="🔍 Digita para pesquisar receita..." value="${S.searchQuery || ''}" oninput="executeSearch(this.value)" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:6px; box-sizing:border-box;">
@@ -608,10 +606,23 @@ function renderRecipes() {
       </div>
     `;
 
-      `;
+      
     }).join('')}
   `;
 }
+window.updateCookedCalc = function() {
+  if (typeof calcCookedPortion !== 'function') return;
+  const items = [
+    { name: document.getElementById('calc-food-1')?.value, grams: document.getElementById('calc-grams-1')?.value },
+    { name: document.getElementById('calc-food-2')?.value, grams: document.getElementById('calc-grams-2')?.value },
+    { name: document.getElementById('calc-food-3')?.value, grams: document.getElementById('calc-grams-3')?.value }
+  ];
+  const res = calcCookedPortion(items);
+  const box = document.getElementById('calc-result-box');
+  if (box) {
+    box.innerHTML = `🔥 ${res.kcal} kcal | 🥩 ${res.prot}g Prot | 🍚 ${res.carb}g Carb | 🥑 ${res.fat}g Gord`;
+  }
+};
 
 
 /* DESPENSA */
