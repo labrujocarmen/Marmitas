@@ -63,7 +63,7 @@ async function initAppState() {
   try {
     const res = await fetch('./recipes.json');
     const data = await res.json();
-    const catMap = { frango: 'Frango', bovina: 'Carne', porco: 'Carne', peixe: 'Peixe', Saladas: 'Saladas', Sobremesas: 'Sobremesas' };
+    const catMap = { frango: 'Frango', bovina: 'Carne', porco: 'Carne', peixe: 'Peixe', Salada: 'Salada', Sobremesas: 'Sobremesas' };
 
     const lunches = (data.lunches || []).map(r => ({
       ...r,
