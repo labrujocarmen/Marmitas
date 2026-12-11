@@ -72,7 +72,7 @@ async function initAppState() {
     }));
     const dinners = (data.dinners || []).map(d => ({
       ...d,
-      cat: 'Jantar',
+      cat: 'Lanches',
       proteinType: d.type
  
     }));
@@ -193,33 +193,20 @@ window.generateWeeklyMenu = function() {
     return (bTemVerde ? 1 : 0) - (aTemVerde ? 1 : 0);
   });
 
-   // Separar o banco completo (com os ingredientes verdes no topo) em Almoços e Jantares
-  const almocosValidos = poolOrdenado.filter(r => ['Frango', 'Carne', 'Peixe', 'Almoço / Marmita', 'Almoço/Marmita', 'bovina', 'frango', 'porco', 'peixe'].includes(r.cat));
-  const lanchesValidos = poolOrdenado.filter(r => r.cat === 'Jantar' || ['wrap', 'tosta', 'sopa', 'omelete', 'hamburguer'].includes(r.type));
+  const almocosValidos = poolOrdenado.filter(r => ['Frango', 'Carne', 'Peixe', 'Almoço / Marmita', 'Almoço/Marmita', 'bovina', 'frango', 'porco', 'peixe'].includes(r.cat) || (r.isFromInstagram && /almo|marmita/i.test(r.cat)));
+  const lanchesValidos = poolOrdenado.filter(r => ['Jantar', 'Lanche', 'Lanches'].includes(r.cat) || ['wrap', 'tosta', 'sopa', 'omelete', 'hamburguer'].includes(r.type) || (r.isFromInstagram && !/almo|marmita|salada|sobremesa/i.test(r.cat)));
+  const saladasValidas = poolOrdenado.filter(r => ['Saladas', 'saladas', 'salada'].includes(r.cat) || (r.isFromInstagram && /salada/i.test(r.cat)));
+  const sobremesasValidas = poolOrdenado.filter(r => ['Sobremesas', 'sobremesas', 'sobremesa'].includes(r.cat) || (r.isFromInstagram && /sobremesa/i.test(r.cat)));
 
-  // Baralhar ligeiramente mantendo prioridade nos ingredientes verdes da despensa
   const almocosSorteados = [...almocosValidos].sort(() => 0.5 - Math.random());
   const lanchesSorteados = [...lanchesValidos].sort(() => 0.5 - Math.random());
+  const saladasSorteadas = [...saladasValidas].sort(() => 0.5 - Math.random());
+  const sobremesasSorteadas = [...sobremesasValidas].sort(() => 0.5 - Math.random());
 
-  // 3. MONTAR O MENU DO MARIDO (5 Almoços)
-  let escolhaAlmocos = [];
-  if (almocosSorteados.length > 0) {
-    for (let i = 0; i < 5; i++) {
-      escolhaAlmocos.push(almocosSorteados[i % almocosSorteados.length]);
-    }
-  }
-
-  // Guardar os IDs no estado global
-  S.selectedLunches = escolhaAlmocos.map(r => r.id);
-
-  // 4. MONTAR OS JANTARES LEVES (5 Jantares Variados)
-  let escolhaLanches = [];
-  if (lanchesSorteados.length > 0) {
-    for (let i = 0; i < 5; i++) {
-      escolhaLanches.push(lanchesSorteados[i % lanchesSorteados.length]);
-    }
-  }
-  S.selectedSnacks = escolhaLanches;
+  S.selectedLunches = almocosSorteados.length > 0 ? Array.from({length: 5}, (_, i) => almocosSorteados[i % almocosSorteados.length].id) : [];
+  S.selectedSnacks = lanchesSorteados.length > 0 ? Array.from({length: 5}, (_, i) => lanchesSorteados[i % lanchesSorteados.length].id) : [];
+  S.selectedSalads = saladasSorteadas.length > 0 ? Array.from({length: 5}, (_, i) => saladasSorteadas[i % saladasSorteadas.length].id) : [];
+  S.selectedDesserts = sobremesasSorteadas.length > 0 ? Array.from({length: 5}, (_, i) => sobremesasSorteadas[i % sobremesasSorteadas.length].id) : [];
 
   // 5. SALVAR E RENDERIZAR (Mantendo a estrutura nativa da sua App)
   save();
